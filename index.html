@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedCare Pro — Doctor Appointment</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root[data-theme="dark"] {
+    --bg: #080c14;
+    --bg2: #0d1220;
+    --bg3: #121826;
+    --card: #141c2e;
+    --card2: #1a2438;
+    --border: rgba(99,179,237,0.12);
+    --accent: #4f9eff;
+    --accent2: #7c5cfc;
+    --accent3: #00d4aa;
+    --text: #e8f0fe;
+    --text2: #8899bb;
+    --text3: #5c6e8a;
+    --glow: rgba(79,158,255,0.15);
+    --glow2: rgba(124,92,252,0.12);
+    --success: #00d4aa;
+    --danger: #ff5f7a;
+    --shadow: 0 8px 40px rgba(0,0,0,0.6);
+  }
+  :root[data-theme="light"] {
+    --bg: #f0f4ff;
+    --bg2: #e8eeff;
+    --bg3: #ffffff;
+    --card: #ffffff;
+    --card2: #f5f8ff;
+    --border: rgba(79,158,255,0.18);
+    --accent: #2563eb;
+    --accent2: #7c3aed;
+    --accent3: #059669;
+    --text: #0f172a;
+    --text2: #475569;
+    --text3: #94a3b8;
+    --glow: rgba(37,99,235,0.08);
+    --glow2: rgba(124,58,237,0.06);
+    --success: #059669;
+    --danger: #dc2626;
+    --shadow: 0 8px 40px rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.4s, color 0.4s;
+  }
+
+  /* ─── BACKGROUND PARTICLES ─── */
+  #particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 0 2rem;
+    height: 70px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(8,12,20,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.4s;
+  }
+  [data-theme="light"] nav { background: rgba(240,244,255,0.85); }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { font-weight: 400; }
+
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+  .nav-links a {
+    color: var(--text2); text-decoration: none; font-size: .9rem; font-weight: 500;
+    transition: color .2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+    height: 2px; background: var(--accent); transform: scaleX(0);
+    transition: transform .3s; border-radius: 2px;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  .nav-right { display: flex; gap: 1rem; align-items: center; }
+
+  /* Theme toggle */
+  .theme-toggle {
+    width: 52px; height: 28px;
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 14px; cursor: pointer; position: relative;
+    transition: background .3s;
+    outline: none;
+  }
+  .theme-toggle::before {
+    content: ''; position: absolute;
+    top: 3px; left: 3px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    transition: transform .3s, box-shadow .3s;
+    box-shadow: 0 2px 8px rgba(79,158,255,.4);
+  }
+  [data-theme="light"] .theme-toggle::before { transform: translateX(24px); }
+
+  .theme-icon { font-size: 1.1rem; }
+
+  .btn-primary {
+    padding: .55rem 1.4rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; border: none; border-radius: 10px;
+    font-weight: 600; font-size: .9rem; cursor: pointer;
+    transition: transform .2s, box-shadow .2s, opacity .2s;
+    box-shadow: 0 4px 20px rgba(79,158,255,.25);
+    text-decoration: none; display: inline-flex; align-items: center; gap: .4rem;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(79,158,255,.4); }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 6rem 2rem 4rem;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 800px; height: 800px; border-radius: 50%;
+    background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+    pointer-events: none;
+    animation: pulseGlow 4s ease-in-out infinite;
+  }
+  .hero-glow2 {
+    position: absolute; top: 30%; left: 30%; transform: translate(-50%, -50%);
+    width: 400px; height: 400px; border-radius: 50%;
+    background: radial-gradient(circle, var(--glow2) 0%, transparent 70%);
+    pointer-events: none;
+    animation: pulseGlow 6s ease-in-out infinite reverse;
+  }
+
+  @keyframes pulseGlow {
+    0%,100% { opacity: .6; transform: translate(-50%,-50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%,-50%) scale(1.1); }
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .35rem 1rem;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 50px;
+    font-size: .8rem; font-weight: 500; color: var(--accent);
+    margin-bottom: 1.5rem;
+    animation: fadeSlideUp 0.7s ease both;
+  }
+  .hero-badge .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent3);
+    animation: blink 1.5s ease infinite;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 800; line-height: 1.1;
+    letter-spacing: -2px;
+    margin-bottom: 1.2rem;
+    animation: fadeSlideUp 0.8s ease .1s both;
+  }
+  .hero h1 .grad {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  .hero p {
+    font-size: 1.1rem; color: var(--text2); max-width: 550px; margin: 0 auto 2.5rem;
+    line-height: 1.7;
+    animation: fadeSlideUp 0.8s ease .2s both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    animation: fadeSlideUp 0.8s ease .3s both;
+  }
+
+  .btn-secondary {
+    padding: .55rem 1.4rem;
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px; font-weight: 500; font-size: .9rem;
+    cursor: pointer; transition: all .2s;
+    text-decoration: none; display: inline-flex; align-items: center; gap: .4rem;
+  }
+  .btn-secondary:hover { background: var(--card); border-color: var(--accent); color: var(--accent); }
+
+  .hero-stats {
+    display: flex; gap: 3rem; justify-content: center; margin-top: 4rem; flex-wrap: wrap;
+    animation: fadeSlideUp 0.8s ease .4s both;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .stat-label { font-size: .8rem; color: var(--text3); margin-top: .2rem; }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── SECTION ─── */
+  section { position: relative; z-index: 1; padding: 5rem 2rem; }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    display: inline-block;
+    font-size: .75rem; font-weight: 600; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: .8rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 800; letter-spacing: -1px;
+    margin-bottom: .8rem;
+  }
+  .section-sub { color: var(--text2); font-size: 1rem; max-width: 500px; line-height: 1.7; }
+
+  /* ─── CATEGORIES ─── */
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem; margin-top: 2.5rem;
+  }
+
+  .cat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.5rem 1rem;
+    text-align: center; cursor: pointer;
+    transition: transform .3s, box-shadow .3s, border-color .3s, background .3s;
+    position: relative; overflow: hidden;
+    animation: fadeSlideUp .5s ease both;
+  }
+  .cat-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--glow), var(--glow2));
+    opacity: 0; transition: opacity .3s;
+  }
+  .cat-card:hover { transform: translateY(-6px); border-color: var(--accent); box-shadow: 0 20px 40px rgba(79,158,255,.15); }
+  .cat-card:hover::before { opacity: 1; }
+  .cat-card.active { border-color: var(--accent); background: var(--card2); }
+  .cat-card.active::before { opacity: 1; }
+
+  .cat-icon { font-size: 2.2rem; margin-bottom: .8rem; display: block; }
+  .cat-name { font-weight: 600; font-size: .9rem; color: var(--text); }
+  .cat-count { font-size: .75rem; color: var(--text3); margin-top: .3rem; }
+
+  /* ─── DOCTORS GRID ─── */
+  .doctors-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+  }
+
+  .filter-bar {
+    display: flex; gap: .6rem; flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: .4rem .9rem;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 50px; font-size: .8rem; color: var(--text2);
+    cursor: pointer; transition: all .2s;
+    outline: none;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+
+  .doctors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .doctor-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px; overflow: hidden;
+    transition: transform .3s, box-shadow .3s;
+    animation: fadeSlideUp .5s ease both;
+    position: relative;
+  }
+  .doctor-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+
+  .doctor-card-top {
+    padding: 1.5rem;
+    background: linear-gradient(135deg, var(--card2), var(--card));
+    display: flex; gap: 1rem; align-items: flex-start;
+  }
+
+  .doctor-avatar {
+    width: 70px; height: 70px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    flex-shrink: 0; position: relative;
+    box-shadow: 0 4px 16px rgba(79,158,255,.3);
+  }
+  .doctor-avatar .online-dot {
+    position: absolute; bottom: 2px; right: 2px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--accent3); border: 2px solid var(--card2);
+  }
+
+  .doctor-info h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; }
+  .doctor-spec { font-size: .8rem; color: var(--accent); margin: .2rem 0; }
+  .doctor-rating { display: flex; align-items: center; gap: .3rem; font-size: .8rem; color: var(--text2); }
+  .stars { color: #fbbf24; font-size: .9rem; }
+
+  .doctor-card-body { padding: 1.2rem 1.5rem; }
+
+  .doctor-meta {
+    display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;
+  }
+  .meta-item {
+    display: flex; align-items: center; gap: .35rem;
+    font-size: .78rem; color: var(--text2);
+  }
+  .meta-icon { color: var(--accent); }
+
+  .availability {
+    display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.2rem;
+  }
+  .slot {
+    padding: .3rem .7rem;
+    border-radius: 8px; font-size: .75rem;
+    border: 1px solid var(--border); color: var(--text2); cursor: pointer;
+    transition: all .2s;
+  }
+  .slot:hover, .slot.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .doctor-card-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .price { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--accent3); }
+  .price span { font-size: .75rem; color: var(--text3); font-family: 'Inter', sans-serif; font-weight: 400; }
+
+  .book-btn {
+    padding: .5rem 1.2rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; border: none; border-radius: 10px;
+    font-weight: 600; font-size: .85rem; cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 4px 16px rgba(79,158,255,.2);
+  }
+  .book-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,158,255,.35); }
+
+  /* ─── SEARCH BAR ─── */
+  .search-wrap {
+    position: relative; max-width: 500px; margin: 2rem 0;
+  }
+  .search-wrap input {
+    width: 100%; padding: .85rem 1rem .85rem 3rem;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; color: var(--text); font-size: .95rem; outline: none;
+    font-family: 'Inter', sans-serif;
+    transition: border-color .3s, box-shadow .3s;
+  }
+  .search-wrap input::placeholder { color: var(--text3); }
+  .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
+  .search-icon {
+    position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+    color: var(--text3); font-size: 1rem; pointer-events: none;
+  }
+
+  /* ─── BOOKING MODAL ─── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.7);
+    backdrop-filter: blur(8px);
+    z-index: 200; display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+    padding: 1rem;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 24px; padding: 2rem; width: 100%; max-width: 500px;
+    transform: scale(.92) translateY(20px);
+    transition: transform .3s; position: relative;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+  .modal h2 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 1.5rem; }
+
+  .modal-close {
+    position: absolute; top: 1.2rem; right: 1.2rem;
+    background: var(--card2); border: none; border-radius: 8px;
+    width: 32px; height: 32px; cursor: pointer; color: var(--text2);
+    font-size: 1rem; display: flex; align-items: center; justify-content: center;
+    transition: background .2s, color .2s;
+  }
+  .modal-close:hover { background: var(--danger); color: #fff; }
+
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label { display: block; font-size: .85rem; font-weight: 500; color: var(--text2); margin-bottom: .5rem; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: .75rem 1rem;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: .9rem;
+    font-family: 'Inter', sans-serif; outline: none;
+    transition: border-color .3s, box-shadow .3s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow);
+  }
+  .form-group select option { background: var(--card); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  .date-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-top: .5rem; }
+  .date-btn {
+    padding: .6rem .4rem; border-radius: 10px; text-align: center;
+    border: 1px solid var(--border); background: var(--bg2); cursor: pointer;
+    transition: all .2s; color: var(--text2);
+  }
+  .date-btn:hover, .date-btn.sel { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .date-btn .day { font-size: .7rem; }
+  .date-btn .num { font-weight: 700; font-size: 1rem; }
+
+  .time-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .5rem; }
+  .time-btn {
+    padding: .55rem .4rem; border-radius: 10px; text-align: center;
+    border: 1px solid var(--border); background: var(--bg2); cursor: pointer;
+    transition: all .2s; color: var(--text2); font-size: .82rem;
+  }
+  .time-btn:hover, .time-btn.sel { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+
+  .modal-footer { margin-top: 1.5rem; display: flex; gap: 1rem; }
+  .modal-footer .btn-primary { flex: 1; justify-content: center; padding: .75rem; }
+  .modal-footer .btn-secondary { padding: .75rem 1.2rem; }
+
+  /* ─── SUCCESS TOAST ─── */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(120px);
+    background: linear-gradient(135deg, var(--accent3), #00a381);
+    color: #fff; padding: 1rem 2rem; border-radius: 14px;
+    font-weight: 600; font-size: .95rem;
+    box-shadow: 0 8px 32px rgba(0,212,170,.3);
+    z-index: 300; transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ─── FEATURES ─── */
+  .features-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem; margin-top: 2.5rem;
+  }
+  .feature-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 1.8rem;
+    transition: transform .3s, box-shadow .3s;
+    animation: fadeSlideUp .5s ease both;
+  }
+  .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .feature-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; margin-bottom: 1.2rem;
+  }
+  .f1 .feature-icon { background: rgba(79,158,255,.15); }
+  .f2 .feature-icon { background: rgba(124,92,252,.15); }
+  .f3 .feature-icon { background: rgba(0,212,170,.15); }
+  .f4 .feature-icon { background: rgba(251,191,36,.15); }
+  .feature-card h3 { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: .5rem; }
+  .feature-card p { font-size: .88rem; color: var(--text2); line-height: 1.6; }
+
+  /* ─── SCROLL TO TOP ─── */
+  #scrollTop {
+    position: fixed; bottom: 2rem; right: 2rem;
+    width: 50px; height: 50px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 14px; color: #fff; font-size: 1.2rem;
+    cursor: pointer; z-index: 150;
+    opacity: 0; transform: translateY(20px) scale(.8);
+    transition: opacity .4s, transform .4s cubic-bezier(.34,1.56,.64,1), box-shadow .2s;
+    box-shadow: 0 4px 20px rgba(79,158,255,.3);
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  #scrollTop.visible {
+    opacity: 1; transform: translateY(0) scale(1); pointer-events: all;
+  }
+  #scrollTop:hover { box-shadow: 0 8px 30px rgba(79,158,255,.5); transform: translateY(-3px) scale(1.05); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    position: relative; z-index: 1;
+    padding: 3rem 2rem;
+    border-top: 1px solid var(--border);
+    text-align: center; color: var(--text3); font-size: .85rem;
+  }
+  footer strong { color: var(--accent); }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0 2rem;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hero h1 { letter-spacing: -1px; }
+    .hero-stats { gap: 2rem; }
+    .categories-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">Med<span>Care</span> Pro</div>
+  <ul class="nav-links">
+    <li><a href="#categories">Kategoriyalar</a></li>
+    <li><a href="#doctors">Shifokorlar</a></li>
+    <li><a href="#features">Afzalliklar</a></li>
+  </ul>
+  <div class="nav-right">
+    <span class="theme-icon" id="themeIcon">🌙</span>
+    <button class="theme-toggle" id="themeToggle" aria-label="Mavzuni o'zgartirish"></button>
+    <a href="#doctors" class="btn-primary">📅 Qabul olish</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div>
+    <div class="hero-badge"><span class="dot"></span> Ishonchli tibbiy xizmat</div>
+    <h1>Sog'liqingiz — <br><span class="grad">Bizning Ustuvor</span><br>Vazifamiz</h1>
+    <p>Yetakchi mutaxassis shifokorlar bilan online qabul oling. Qulay vaqt, tez javob va professional davolash.</p>
+    <div class="hero-actions">
+      <a href="#doctors" class="btn-primary">🏥 Shifokor tanlash</a>
+      <a href="#features" class="btn-secondary">✨ Batafsil</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" id="cnt1">0</div><div class="stat-label">Faol Shifokor</div></div>
+      <div class="stat"><div class="stat-num" id="cnt2">0</div><div class="stat-label">Muvaffaq Qabul</div></div>
+      <div class="stat"><div class="stat-num" id="cnt3">0</div><div class="stat-label">Baxtli Bemor</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-label">Mutaxassisliklar</span>
+      <h2 class="section-title">Kerakli Yo'nalishni Tanlang</h2>
+      <p class="section-sub">Har bir sohada tajribali shifokorlarimiz siz bilan ishlashga tayyor.</p>
+    </div>
+    <div class="categories-grid" id="catGrid">
+      <!-- JS generates -->
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DOCTORS -->
+<section id="doctors">
+  <div class="container">
+    <div class="doctors-header reveal">
+      <div>
+        <span class="section-label">Mutaxassislar</span>
+        <h2 class="section-title">Shifokorlarimiz</h2>
+      </div>
+      <div>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Shifokor ismi yoki mutaxassisligi…">
+        </div>
+        <div class="filter-bar" id="filterBar">
+          <button class="filter-btn active" data-f="all">Barchasi</button>
+          <button class="filter-btn" data-f="high">⭐ Yuqori reyting</button>
+          <button class="filter-btn" data-f="cheap">💰 Arzon</button>
+          <button class="filter-btn" data-f="avail">🟢 Mavjud</button>
+        </div>
+      </div>
+    </div>
+    <div class="doctors-grid" id="doctorsGrid"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="reveal" style="text-align:center; margin-bottom:1rem;">
+      <span class="section-label">Nima uchun biz?</span>
+      <h2 class="section-title">Platforma Afzalliklari</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card f1 reveal">
+        <div class="feature-icon">🔒</div>
+        <h3>Maxfiylik Kafolati</h3>
+        <p>Barcha tibbiy ma'lumotlaringiz shifrlangan va faqat siz ko'ra olasiz.</p>
+      </div>
+      <div class="feature-card f2 reveal">
+        <div class="feature-icon">⚡</div>
+        <h3>Tez Booking</h3>
+        <p>2 daqiqada qabul belgilang — to'ldirish, tasdiqlash, tayyor!</p>
+      </div>
+      <div class="feature-card f3 reveal">
+        <div class="feature-icon">🌐</div>
+        <h3>Online Maslahat</h3>
+        <p>Video qo'ng'iroq orqali uydan chiqmasdan shifokor bilan gaplashing.</p>
+      </div>
+      <div class="feature-card f4 reveal">
+        <div class="feature-icon">🔔</div>
+        <h3>SMS / Email Eslatma</h3>
+        <p>Qabul vaqti yaqinlashganda avtomatik xabarnoma olasiz.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 <strong>MedCare Pro</strong> — Barcha huquqlar himoyalangan. Sog'liq bilan yashang 💙</p>
+</footer>
+
+<!-- SCROLL TO TOP -->
+<button id="scrollTop" title="Tepaga qaytish">↑</button>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <h2>📅 Qabul Belgilash</h2>
+
+    <div style="display:flex;gap:1rem;align-items:center;padding:1rem;background:var(--bg2);border-radius:12px;margin-bottom:1.5rem;border:1px solid var(--border);">
+      <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.5rem;" id="modalAvatar"></div>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;" id="modalDocName"></div>
+        <div style="font-size:.8rem;color:var(--accent);" id="modalDocSpec"></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>👤 Bemor ismi</label>
+      <input type="text" id="patName" placeholder="To'liq ismingizni kiriting">
+    </div>
+    <div class="form-group">
+      <label>📞 Telefon raqam</label>
+      <input type="tel" id="patPhone" placeholder="+998 90 123 45 67">
+    </div>
+    <div class="form-group">
+      <label>📆 Sana tanlang</label>
+      <div class="date-grid" id="dateGrid"></div>
+    </div>
+    <div class="form-group">
+      <label>🕐 Vaqt tanlang</label>
+      <div class="time-grid" id="timeGrid"></div>
+    </div>
+    <div class="form-group">
+      <label>📝 Muammo (ixtiyoriy)</label>
+      <textarea id="patNote" placeholder="Qisqacha muammoingizni yozing…"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="cancelBtn">Bekor qilish</button>
+      <button class="btn-primary" id="confirmBtn">✅ Tasdiqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Qabul muvaffaqiyatli belgilandi!</div>
+
+<script>
+// ─── PARTICLES CANVAS ───
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resizeCanvas() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function Particle() {
+  this.x = Math.random() * W;
+  this.y = Math.random() * H;
+  this.r = Math.random() * 1.5 + 0.5;
+  this.dx = (Math.random() - 0.5) * 0.4;
+  this.dy = (Math.random() - 0.5) * 0.4;
+  this.alpha = Math.random() * 0.5 + 0.1;
+}
+
+for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const color = isDark ? '99,179,237' : '37,99,235';
+  particles.forEach(p => {
+    p.x += p.dx; p.y += p.dy;
+    if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${color},${p.alpha})`;
+    ctx.fill();
+  });
+  // Draw lines between nearby particles
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i+1; j < particles.length; j++) {
+      const d = Math.hypot(particles[i].x - particles[j].x, particles[i].y - particles[j].y);
+      if (d < 120) {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(${color},${0.06 * (1 - d/120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ─── THEME TOGGLE ───
+const toggle = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+toggle.addEventListener('click', () => {
+  const root = document.documentElement;
+  const isDark = root.getAttribute('data-theme') === 'dark';
+  root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  themeIcon.textContent = isDark ? '☀️' : '🌙';
+});
+
+// ─── COUNTER ANIMATION ───
+function animateCount(el, target, suffix='') {
+  let start = 0;
+  const step = target / 60;
+  const interval = setInterval(() => {
+    start = Math.min(start + step, target);
+    el.textContent = Math.floor(start) + suffix;
+    if (start >= target) clearInterval(interval);
+  }, 16);
+}
+setTimeout(() => {
+  animateCount(document.getElementById('cnt1'), 250, '+');
+  animateCount(document.getElementById('cnt2'), 12000, '+');
+  animateCount(document.getElementById('cnt3'), 48000, '+');
+}, 600);
+
+// ─── DATA ───
+const categories = [
+  { icon: '🫀', name: 'Kardiolog', count: 24 },
+  { icon: '🧠', name: 'Nevropatolog', count: 18 },
+  { icon: '🦷', name: 'Stomatolog', count: 31 },
+  { icon: '👁️', name: 'Okulist', count: 15 },
+  { icon: '🦴', name: 'Ortoped', count: 20 },
+  { icon: '👶', name: 'Pediatr', count: 28 },
+  { icon: '🩺', name: 'Terapevt', count: 42 },
+  { icon: '🧬', name: 'Endokrinolog', count: 12 },
+  { icon: '🫁', name: 'Pulmonolog', count: 9 },
+  { icon: '🔬', name: 'Dermatolog', count: 17 },
+];
+
+const doctors = [
+  { emoji:'👨‍⚕️', name:'Dr. Alisher Karimov', spec:'Kardiolog', exp:'12 yil', rating:4.9, reviews:234, price:150000, avail:true, slots:['09:00','10:30','14:00'] },
+  { emoji:'👩‍⚕️', name:'Dr. Nilufar Yusupova', spec:'Nevropatolog', exp:'8 yil', rating:4.8, reviews:187, price:120000, avail:true, slots:['10:00','12:00','16:00'] },
+  { emoji:'🧑‍⚕️', name:'Dr. Bobur Toshmatov', spec:'Ortoped', exp:'15 yil', rating:4.7, reviews:312, price:100000, avail:false, slots:['09:30','11:00'] },
+  { emoji:'👩‍⚕️', name:'Dr. Malika Xasanova', spec:'Pediatr', exp:'6 yil', rating:4.9, reviews:445, price:90000, avail:true, slots:['08:00','10:00','13:00','15:30'] },
+  { emoji:'👨‍⚕️', name:'Dr. Jamshid Rakhimov', spec:'Stomatolog', exp:'10 yil', rating:4.6, reviews:156, price:80000, avail:true, slots:['09:00','11:30','14:00'] },
+  { emoji:'👩‍⚕️', name:'Dr. Shahnoza Mirzayeva', spec:'Dermatolog', exp:'9 yil', rating:4.8, reviews:278, price:130000, avail:false, slots:['10:00','13:30'] },
+];
+
+// ─── RENDER CATEGORIES ───
+const catGrid = document.getElementById('catGrid');
+categories.forEach((c, i) => {
+  const el = document.createElement('div');
+  el.className = 'cat-card';
+  el.style.animationDelay = `${i * 0.05}s`;
+  el.innerHTML = `<span class="cat-icon">${c.icon}</span><div class="cat-name">${c.name}</div><div class="cat-count">${c.count} shifokor</div>`;
+  el.addEventListener('click', () => {
+    catGrid.querySelectorAll('.cat-card').forEach(x => x.classList.remove('active'));
+    el.classList.add('active');
+  });
+  catGrid.appendChild(el);
+});
+
+// ─── RENDER DOCTORS ───
+let activeFilter = 'all';
+let searchQuery = '';
+
+function renderDoctors() {
+  let list = [...doctors];
+  if (searchQuery) {
+    list = list.filter(d =>
+      d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      d.spec.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }
+  if (activeFilter === 'high') list = list.filter(d => d.rating >= 4.8);
+  if (activeFilter === 'cheap') list.sort((a,b) => a.price - b.price);
+  if (activeFilter === 'avail') list = list.filter(d => d.avail);
+
+  const grid = document.getElementById('doctorsGrid');
+  grid.innerHTML = '';
+
+  list.forEach((d, i) => {
+    const card = document.createElement('div');
+    card.className = 'doctor-card';
+    card.style.animationDelay = `${i * 0.07}s`;
+    const stars = '★'.repeat(Math.floor(d.rating)) + (d.rating % 1 >= 0.5 ? '½' : '');
+    const slotsHTML = d.slots.map(s =>
+      `<span class="slot" onclick="this.closest('.slot').classList.toggle('selected')">${s}</span>`
+    ).join('');
+    card.innerHTML = `
+      <div class="doctor-card-top">
+        <div class="doctor-avatar">
+          ${d.emoji}
+          ${d.avail ? '<div class="online-dot"></div>' : ''}
+        </div>
+        <div class="doctor-info">
+          <h3>${d.name}</h3>
+          <div class="doctor-spec">${d.spec}</div>
+          <div class="doctor-rating">
+            <span class="stars">${stars}</span>
+            ${d.rating} (${d.reviews} sharh)
+          </div>
+        </div>
+      </div>
+      <div class="doctor-card-body">
+        <div class="doctor-meta">
+          <span class="meta-item"><span class="meta-icon">⏱</span> ${d.exp} tajriba</span>
+          <span class="meta-item"><span class="meta-icon">${d.avail ? '🟢' : '🔴'}</span> ${d.avail ? 'Mavjud' : 'Band'}</span>
+        </div>
+        <div style="font-size:.78rem;color:var(--text3);margin-bottom:.5rem;">Bugun uchun vaqtlar:</div>
+        <div class="availability">${slotsHTML}</div>
+      </div>
+      <div class="doctor-card-footer">
+        <div class="price">${d.price.toLocaleString('uz-UZ')} <span>so'm / qabul</span></div>
+        <button class="book-btn" onclick="openModal(${i})">Qabul olish</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+renderDoctors();
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  renderDoctors();
+});
+
+document.getElementById('filterBar').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = btn.dataset.f;
+  renderDoctors();
+});
+
+// ─── MODAL ───
+const overlay = document.getElementById('modalOverlay');
+const modalDocName = document.getElementById('modalDocName');
+const modalDocSpec = document.getElementById('modalDocSpec');
+const modalAvatar = document.getElementById('modalAvatar');
+
+// Generate dates (next 7 days)
+const dateGrid = document.getElementById('dateGrid');
+const days = ['Yak','Du','Se','Ch','Pa','Ju','Sha'];
+for (let i = 0; i < 7; i++) {
+  const d = new Date(); d.setDate(d.getDate() + i);
+  const btn = document.createElement('div');
+  btn.className = 'date-btn' + (i === 0 ? ' sel' : '');
+  btn.innerHTML = `<div class="day">${days[d.getDay()]}</div><div class="num">${d.getDate()}</div>`;
+  btn.addEventListener('click', () => {
+    dateGrid.querySelectorAll('.date-btn').forEach(x => x.classList.remove('sel'));
+    btn.classList.add('sel');
+  });
+  dateGrid.appendChild(btn);
+}
+
+// Time grid
+const times = ['08:00','08:30','09:00','09:30','10:00','10:30','11:00','11:30','12:00','14:00','15:00','16:00'];
+const timeGrid = document.getElementById('timeGrid');
+times.forEach(t => {
+  const btn = document.createElement('div');
+  btn.className = 'time-btn';
+  btn.textContent = t;
+  btn.addEventListener('click', () => {
+    timeGrid.querySelectorAll('.time-btn').forEach(x => x.classList.remove('sel'));
+    btn.classList.add('sel');
+  });
+  timeGrid.appendChild(btn);
+});
+
+function openModal(idx) {
+  const d = doctors[idx];
+  modalDocName.textContent = d.name;
+  modalDocSpec.textContent = d.spec;
+  modalAvatar.textContent = d.emoji;
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('cancelBtn').addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+
+document.getElementById('confirmBtn').addEventListener('click', () => {
+  const name = document.getElementById('patName').value.trim();
+  const phone = document.getElementById('patPhone').value.trim();
+  if (!name || !phone) {
+    document.getElementById('patName').style.borderColor = name ? 'var(--border)' : 'var(--danger)';
+    document.getElementById('patPhone').style.borderColor = phone ? 'var(--border)' : 'var(--danger)';
+    return;
+  }
+  closeModal();
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+  document.getElementById('patName').value = '';
+  document.getElementById('patPhone').value = '';
+  document.getElementById('patNote').value = '';
+});
+
+// ─── SCROLL TO TOP ───
+const scrollBtn = document.getElementById('scrollTop');
+window.addEventListener('scroll', () => {
+  scrollBtn.classList.toggle('visible', window.scrollY > 400);
+});
+scrollBtn.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+// ─── SCROLL REVEAL ───
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); observer.unobserve(e.target); }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
